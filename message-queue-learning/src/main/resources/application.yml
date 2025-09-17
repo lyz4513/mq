@@ -1,0 +1,94 @@
+# Spring Boot 应用配置
+spring:
+  application:
+    name: message-queue-learning
+
+  # RabbitMQ 配置
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+    # 连接超时时间
+    connection-timeout: 15000
+    # 发布确认
+    publisher-confirm-type: correlated
+    # 发布返回
+    publisher-returns: true
+    # 消费者确认模式
+    listener:
+      simple:
+        acknowledge-mode: manual
+        retry:
+          enabled: true
+          initial-interval: 1000
+          max-attempts: 3
+          multiplier: 2
+
+  # Kafka 配置
+  kafka:
+    bootstrap-servers: localhost:9092
+    # 生产者配置
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # 确认机制：all表示所有副本都确认
+      acks: all
+      # 重试次数
+      retries: 3
+      # 批量发送大小
+      batch-size: 16384
+      # 缓冲区大小
+      buffer-memory: 33554432
+      # 压缩类型
+      compression-type: gzip
+    # 消费者配置
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # 消费者组ID
+      group-id: learning-group
+      # 自动提交偏移量
+      enable-auto-commit: false
+      # 从最早的消息开始消费
+      auto-offset-reset: earliest
+      # 手动提交偏移量
+      listener:
+        ack-mode: manual_immediate
+
+# 日志配置
+logging:
+  level:
+    com.lyz.learning: DEBUG
+    org.springframework.amqp: INFO
+    org.apache.kafka: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/message-queue-learning.log
+
+# 自定义配置
+message-queue:
+  # RabbitMQ 队列配置
+  rabbitmq:
+    queues:
+      simple: simple.queue
+      work: work.queue
+      fanout: fanout.queue
+      direct: direct.queue
+      topic: topic.queue
+      dead-letter: dead.letter.queue
+    exchanges:
+      fanout: fanout.exchange
+      direct: direct.exchange
+      topic: topic.exchange
+      dead-letter: dead.letter.exchange
+  
+  # Kafka 主题配置
+  kafka:
+    topics:
+      simple: simple-topic
+      partitioned: partitioned-topic
+      replicated: replicated-topic
